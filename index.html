@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mitochondrion 3D Anatomy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --paper:#F4F5F7;--paper2:#fff;--ink:#111827;--ink2:#374151;--muted:#6B7280;--line:#E5E7EB;
+  --indigo:#0F6E6A;--red:#C62F3B;--red2:#C62F3B;
+  --grad-brand:linear-gradient(#0F6E6A,#0F6E6A);
+  --grad-red:linear-gradient(#C62F3B,#C62F3B);
+  --grad-soft:#fff;--radius:10px;
+  --shadow-sm:0 1px 2px rgba(17,24,39,.06),0 1px 3px rgba(17,24,39,.08);
+  --shadow-md:0 4px 14px rgba(17,24,39,.08);
+  --shadow-lg:0 10px 30px rgba(17,50,70,.09);
+  --shadow-xl:0 26px 52px rgba(0,0,0,.35);
+  --t:.25s cubic-bezier(.4,0,.2,1);
+  --font-bn:'Hind Siliguri',system-ui,sans-serif;
+  --font-en:'Inter',system-ui,sans-serif;
+}
+html,body{height:100%;overflow:hidden;min-height:0;width:100%}
+body{
+  font-family:var(--font-en);
+  background:linear-gradient(160deg,#EAF2F4,#F7F4EF);
+  color:var(--ink);display:flex;flex-direction:column;height:100dvh;
+}
+body.lang-bn{font-family:var(--font-bn)}
+
+/* ---------- TOPBAR ---------- */
+.topbar{position:static;flex:none;background:#fff;border-bottom:1px solid var(--line);z-index:500}
+.topbar-inner{max-width:none;height:60px;padding:0 16px;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:8px;background:var(--grad-brand);display:grid;place-items:center;color:#fff;font-size:1rem;flex-shrink:0}
+.brand-text{min-width:0}
+.brand-title{font-size:1rem;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:.72rem;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:inline-flex;background:var(--paper);border-radius:10px;padding:3px;border:1px solid var(--line);flex-shrink:0}
+.lang-btn{border:none;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;font-size:.82rem;color:var(--muted);cursor:pointer;transition:var(--t);font-family:inherit}
+.lang-btn.active{background:#fff;color:var(--indigo);box-shadow:var(--shadow-sm)}
+
+/* ---------- LAYOUT ---------- */
+.wrap{flex:1;min-height:0;width:100%;padding:10px}
+.grid{
+  height:100%;display:grid;
+  grid-template-columns:210px minmax(0,1fr) 380px;
+  grid-template-rows:minmax(0,1fr);
+  gap:10px;align-items:stretch;
+}
+.rail,.viewer,.panel{height:auto;min-height:0;border-radius:16px}
+.rail,.panel{border:1px solid #fff;box-shadow:var(--shadow-lg);background:#fff}
+.rail{overflow:hidden;display:flex;padding:8px}
+.chips{width:100%;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(11,minmax(0,1fr));overflow:hidden;gap:2px}
+.chip{
+  min-width:0;min-height:0;padding:2px 8px;display:flex;flex-direction:row;align-items:center;
+  gap:10px;text-align:left;background:none;border:0;border-radius:7px;cursor:pointer;
+  transition:var(--t);color:var(--ink);
+}
+.chip:hover{background:var(--paper)}
+.chip.active{background:#E7F2F1;box-shadow:inset 3px 0 0 var(--indigo)}
+.chip .ico,.chip.active .ico{
+  width:30px;height:30px;flex:none;border-radius:7px;background:var(--paper);
+  color:var(--indigo);display:grid;place-items:center;font-size:.85rem
+}
+.chip.active .ico{background:var(--grad-red);color:#fff}
+.chip b{font-size:.82rem;font-weight:600;line-height:1.2;color:var(--ink)}
+.chip span{display:none}
+
+/* ---------- VIEWER ---------- */
+.viewer{
+  background:radial-gradient(ellipse at 50% 40%,#24485A,#0B1822 72%);
+  border:0;box-shadow:none;overflow:hidden;position:relative;contain:layout paint;
+  transition:var(--t);
+}
+#canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none;position:relative;z-index:2}
+#canvas:active{cursor:grabbing}
+.viewer::after{display:none}
+.viewer-badge{position:absolute;top:12px;left:12px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.viewer .pill{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);color:#E5E7EB;
+  border-radius:20px;padding:6px 12px;font-size:.76rem;font-weight:600;box-shadow:none;
+  display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(8px);pointer-events:auto
+}
+.pill.ok{color:#A7F3D0;background:rgba(4,120,87,.35);border-color:rgba(167,243,208,.35)}
+.pill.load{color:#FDE68A;background:rgba(180,83,9,.3);border-color:rgba(253,230,138,.3)}
+
+.sel-indicator{
+  position:absolute;top:12px;right:12px;z-index:25;display:none;align-items:center;gap:8px;
+  background:rgba(10,132,255,.2);border:1px solid #5AB0FF;color:#E3F1FF;
+  padding:7px 13px;border-radius:20px;font-size:.76rem;font-weight:700;
+  backdrop-filter:blur(10px);box-shadow:none;max-width:60%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.sel-indicator.show{display:inline-flex}
+.sel-indicator .dot{width:9px;height:9px;border-radius:50%;background:#0A84FF;box-shadow:0 0 10px #0A84FF;animation:pulseDot 1.4s infinite;flex-shrink:0}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@media(max-width:600px){.sel-indicator{top:48px;right:10px;font-size:.68rem;padding:6px 10px}}
+
+.controls{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;
+  gap:2px;padding:4px;border-radius:10px;background:#fff;border:0;
+  box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:30;
+  max-height:calc(100% - 64px);height:max-content;width:auto
+}
+.ctrl{width:40px;height:36px;border-radius:7px;border:none;cursor:pointer;background:none;color:var(--ink2);font-size:1rem;display:grid;place-items:center;transition:var(--t);flex-shrink:0}
+.ctrl:hover{background:var(--paper);color:var(--ink);transform:none;box-shadow:none}
+.ctrl:active{transform:scale(.94)}
+.ctrl.active{background:var(--indigo);color:#fff;box-shadow:none}
+@media(max-width:600px){
+  .controls{bottom:8px;top:auto;left:50%;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 12px)}
+  .ctrl{width:40px;height:40px}
+}
+
+.tooltip{
+  position:absolute;z-index:40;pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity .15s,transform .15s;background:#FFF8EC;color:#1B1F3B;
+  padding:7px 12px;border-radius:9px;font-size:.82rem;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:240px;line-height:1.35;border:1px solid #F3D9A4
+}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tooltip::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#FFF8EC;border-bottom:none}
+
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:50;background:rgba(11,16,36,.88);backdrop-filter:blur(6px);color:#E8EAF6}
+.loading-card{text-align:center;padding:28px}
+.spinner{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#FBBF24;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-card h3{font-size:1.05rem;font-weight:700;color:#fff}
+.loading-card p{font-size:.82rem;color:#B6BCE0;margin-top:4px}
+.bar{width:100%;height:4px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:14px;min-width:240px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(135deg,#F59E0B,#F43F5E);transition:width .25s}
+.error-box{display:none;text-align:center;padding:20px;color:#FFD1D1}
+.error-box h3{color:#fff;margin-bottom:6px}
+.error-box button{margin-top:12px;padding:8px 18px;border-radius:8px;border:0;background:var(--grad-red);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* ---------- PANEL ---------- */
+.panel{display:flex;flex-direction:column;overflow:hidden}
+.panel-head{flex:none;padding:12px 16px;background:linear-gradient(120deg,#0F6E6A,#174A63);border:0;display:flex;align-items:flex-start;gap:12px}
+.panel-head h2,.panel-head .en{color:#fff}
+.panel-head h2{font-size:1.1rem;font-weight:700;line-height:1.3;word-break:break-word}
+.panel-head .en{font-size:.78rem;font-weight:500;margin-top:2px;opacity:.85}
+.panel-body{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:10px 16px;flex:1}
+#detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.detail-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.detail-title i,.more h4{color:var(--indigo)}
+.detail-title .badge{margin-left:auto;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px;background:#E7F2F1;color:#0F6E6A;border:1px solid #BFE3E0;white-space:nowrap}
+.detail p{font-size:.9rem;color:var(--ink2);line-height:1.8;text-align:left;margin:0}
+.facts{list-style:none;display:flex;flex-direction:column;gap:0;margin:0}
+.facts li{font-size:.87rem;color:var(--ink2);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0 9px 18px;position:relative;line-height:1.55}
+.facts li::before{content:'•';position:absolute;left:2px;top:9px;color:var(--indigo);font-weight:700}
+.facts li:last-child{border-bottom:none}
+.more{margin-bottom:8px}
+.more h4{font-size:.92rem;margin:10px 0 4px}
+.more p{font-size:.88rem;color:var(--ink2);line-height:1.75}
+.group-tag{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;background:#E7F2F1;color:#0F6E6A;border:1px solid #BFE3E0;padding:5px 11px;border-radius:20px}
+
+.fs-close-btn{
+  position:absolute;top:14px;right:14px;z-index:60;display:none;place-items:center;
+  width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(20,26,53,.85);color:#fff;font-size:1.05rem;cursor:pointer;
+  backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(0,0,0,.4);transition:var(--t);
+}
+.fs-close-btn:hover{background:var(--grad-red);border-color:transparent}
+.viewer:fullscreen,.viewer:-webkit-full-screen,.viewer.fs-fallback{
+  position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0;border:none;z-index:9000;margin:0;order:0
+}
+.viewer:fullscreen #canvas,.viewer:-webkit-full-screen #canvas,.viewer.fs-fallback #canvas{width:100%;height:100%}
+.viewer.fs-fallback .fs-close-btn{display:grid}
+.viewer.is-fs .viewer-badge{top:14px;left:14px}
+
+.viewer.fs-fallback .sel-indicator,.viewer:fullscreen .sel-indicator{top:68px}
+.lang-btn:focus-visible,.ctrl:focus-visible,.chip:focus-visible{outline:3px solid #F2B84B}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1100px){
+  .wrap{padding:6px}
+  .grid{gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr)}
+  .viewer{order:1;height:auto;min-height:0}
+  .rail{order:2;padding:4px}
+  .chips{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+  .chip{flex-direction:column;gap:2px;padding:4px 1px;text-align:center}
+  .chip .ico,.chip.active .ico{width:22px;height:22px;font-size:.7rem}
+  .chip b{font-size:.62rem}
+  .chip.active{box-shadow:none}
+  .topbar-inner{height:48px}
+  .panel{order:3}
+  .panel-head{padding:6px 12px}
+  .panel-head .en{display:none}
+  .panel-body{padding:6px 12px}
+  .ctrl{width:32px;height:32px}
+}
+@media(max-width:600px){
+  .wrap{padding:8px}.grid{gap:8px}
+  .brand-sub{display:none}.brand-title{font-size:.95rem}
+  .lang-btn{padding:6px 11px;font-size:.78rem}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .viewer{grid-row:1/3}.rail{order:0}.panel{order:1}
+  .topbar-inner{height:38px}.brand-icon,.brand-sub{display:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+      <div class="brand-text">
+        <div class="brand-title" data-i18n="brandTitle">Mitochondrion 3D Anatomy</div>
+        <div class="brand-sub" data-i18n="brandSub">Interactive Cell Organelle Viewer</div>
+      </div>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="bn">বাংলা</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <nav class="rail"><div class="chips" id="chips"></div></nav>
+
+    <div class="viewer" id="viewer">
+      <canvas id="canvas"></canvas>
+      <div class="viewer-badge">
+        <div class="pill"><i class="fas fa-eye"></i><span data-i18n="viewerPill">Interactive Viewer</span></div>
+        <div class="pill load" id="statusPill"><i class="fas fa-spinner fa-spin"></i><span data-i18n="loading">Loading...</span></div>
+      </div>
+      <div class="sel-indicator" id="selIndicator">
+        <span class="dot"></span><span id="selIndicatorText"></span>
+      </div>
+      <button class="fs-close-btn" id="fsClose" title="Exit Fullscreen"><i class="fas fa-compress"></i></button>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="controls">
+        <button class="ctrl" id="btnRotate" title="Rotate"><i class="fas fa-sync-alt"></i></button>
+        <button class="ctrl" id="btnReset" title="Reset"><i class="fas fa-house"></i></button>
+        <button class="ctrl" id="btnZoomIn" title="Zoom In"><i class="fas fa-magnifying-glass-plus"></i></button>
+        <button class="ctrl" id="btnZoomOut" title="Zoom Out"><i class="fas fa-magnifying-glass-minus"></i></button>
+        <button class="ctrl" id="btnExplode" title="Explode"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
+        <button class="ctrl" id="btnXray" title="X-ray"><i class="fas fa-eye-slash"></i></button>
+        <button class="ctrl" id="btnFullscreen" title="Fullscreen"><i class="fas fa-expand"></i></button>
+      </div>
+      <div class="loading" id="loading">
+        <div class="loading-card" id="loadingCard">
+          <div class="spinner"></div>
+          <h3 data-i18n="loadingTitle">Loading mitochondrion 3D model</h3>
+          <p id="loadText" data-i18n="loadingSub">Preparing...</p>
+          <div class="bar"><i id="loadBar"></i></div>
+        </div>
+        <div class="error-box" id="errorBox">
+          <h3 data-i18n="errorTitle">Loading Error</h3>
+          <p id="errorMsg">Failed to load model</p>
+          <button id="btnRetry" data-i18n="retry">Try Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div style="min-width:0">
+          <h2 id="panelTitle" data-i18n="panelTitle">Mitochondrion Overview</h2>
+          <div class="en" id="panelEn"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="detail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('error',()=>{
+  const l=document.getElementById('loading');
+  if(!l||l.style.display==='none')return;
+  document.getElementById('loadingCard').style.display='none';
+  document.getElementById('errorBox').style.display='block';
+  document.getElementById('errorMsg').textContent='3D viewer could not start (network or WebGL). / ৩ডি ভিউয়ার চালু হয়নি।';
+  document.getElementById('btnRetry').onclick=()=>location.reload();
+},true);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* ===== 1. UI STRINGS ===== */
+const UI={
+  bn:{
+    brandTitle:'মাইটোকন্ড্রিয়নের ৩ডি অ্যানাটমি',brandSub:'ইন্টারেক্টিভ অর্গানেল ভিউয়ার',
+    viewerPill:'ইন্টারেক্টিভ ভিউয়ার',loading:'লোডিং...',
+    loadingTitle:'মাইটোকন্ড্রিয়নের ৩ডি মডেল লোড হচ্ছে',
+    loadingSub:'প্রস্তুত হচ্ছে...',panelTitle:'মাইটোকন্ড্রিয়নের পরিচিতি',
+    loaded:'মডেল লোডেড',errorTitle:'লোডিং ত্রুটি',
+    errorSub:'Mitochondrion_Complete_Model1.glb লোড করা যায়নি',
+    retry:'আবার চেষ্টা করুন',desc:'বিস্তারিত বর্ণনা',facts:'গুরুত্বপূর্ণ তথ্য',
+    group:'শ্রেণি',selected:'নির্বাচিত',selectedGroup:'নির্বাচিত শ্রেণি',
+    defaultTitle:'মাইটোকন্ড্রিয়নের পরিচিতি',
+    defaultDesc:'মাইটোকন্ড্রিয়ন (Mitochondrion) একটি দ্বি-ঝিল্লিবিশিষ্ট কোষীয় অর্গানেল, যা কোষের শক্তিঘর হিসেবে পরিচিত। এর ভেতরে ATP উৎপাদনকারী ইলেকট্রন ট্রান্সপোর্ট চেইন, ATP সিনথেজ, মাইটোকন্ড্রিয়াল DNA ও রাইবোসোম থাকে।',
+    defaultFacts:[
+      'দ্বি-ঝিল্লি: Outer + Inner membrane',
+      'ক্রিস্টি (Cristae): ভেতরের ভাঁজ',
+      'ম্যাট্রিক্স: এনজাইম ও mtDNA ধারণ করে',
+      'ETC: Complex I–IV + Cytochrome C',
+      'ATP Synthase: ৬০টি কমপ্লেক্স (মডেলে)',
+      'Ribosome: মাইটোকন্ড্রিয়াল প্রোটিন সংশ্লেষণ'
+    ],
+    groups:{
+      outer:'বহিঃঝিল্লি (Outer Membrane)',
+      inner:'অন্তঃঝিল্লি (Inner Membrane)',
+      cristae:'ক্রিস্টি (Cristae)',
+      ims:'ইন্টারমেমব্রেন স্পেস',
+      matrix:'ম্যাট্রিক্স (Matrix)',
+      enzymes:'ম্যাট্রিক্স এনজাইম কমপ্লেক্স',
+      granules:'ম্যাট্রিক্স গ্র্যানিউল',
+      dna:'মাইটোকন্ড্রিয়াল DNA',
+      ribosomes:'মাইটোকন্ড্রিয়াল রাইবোসোম',
+      etc:'ইলেকট্রন ট্রান্সপোর্ট চেইন',
+      atp:'ATP সিনথেজ কমপ্লেক্স'
+    }
+  },
+  en:{
+    brandTitle:'Mitochondrion 3D Anatomy',brandSub:'Interactive Organelle Viewer',
+    viewerPill:'Interactive Viewer',loading:'Loading...',
+    loadingTitle:'Loading mitochondrion 3D model',
+    loadingSub:'Preparing...',panelTitle:'Mitochondrion Overview',
+    loaded:'Model Loaded',errorTitle:'Loading Error',
+    errorSub:'Failed to load Mitochondrion_Complete_Model.glb',
+    retry:'Try Again',desc:'Detailed Description',facts:'Key Facts',
+    group:'Group',selected:'Selected',selectedGroup:'Selected Group',
+    defaultTitle:'Mitochondrion Overview',
+    defaultDesc:'The mitochondrion is a double-membrane-bound organelle known as the powerhouse of the cell. It contains the electron transport chain, ATP synthase, mitochondrial DNA and ribosomes, and produces most of the cell’s ATP.',
+    defaultFacts:[
+      'Double membrane: outer + inner',
+      'Cristae: folded inner membrane',
+      'Matrix: enzymes and mtDNA',
+      'ETC: Complex I–IV + Cytochrome C',
+      'ATP Synthase: 60 complexes (in model)',
+      'Ribosomes: mitochondrial protein synthesis'
+    ],
+    groups:{
+      outer:'Outer Membrane System',
+      inner:'Inner Membrane System',
+      cristae:'Cristae System',
+      ims:'Intermembrane Space',
+      matrix:'Mitochondrial Matrix',
+      enzymes:'Matrix Enzyme Complexes',
+      granules:'Matrix Granules',
+      dna:'Mitochondrial DNA',
+      ribosomes:'Mitochondrial Ribosomes',
+      etc:'Electron Transport Chain',
+      atp:'ATP Synthase Complexes'
+    }
+  }
+};
+let LANG='en';
+try{if(localStorage.getItem('mito_lang')==='bn')LANG='bn'}catch(e){}
+
+/* ===== 2. ORGANELLE DB ===== */
+const DB={};
+function add(key,grp,bnName,bnDesc,bnFacts,enName,enDesc,enFacts){
+  DB[key]={grp,bn:{name:bnName,desc:bnDesc,facts:bnFacts||[]},en:{name:enName,desc:enDesc,facts:enFacts||[]}};
+}
+
+/* ----- Outer Membrane ----- */
+add('Outer_Membrane_System','outer',
+'বহিঃঝিল্লি সিস্টেম (Outer Membrane System)',
+'মাইটোকন্ড্রিয়নের বাইরের ঝিল্লি, যা ফসফোলিপিড দ্বিস্তর দিয়ে গঠিত এবং পোরিন (porin) প্রোটিনের মাধ্যমে ছোট অণু ও আয়ন চলাচল নিয়ন্ত্রণ করে।',
+['গঠন: ফসফোলিপিড দ্বিস্তর','পোরিন: ৬৫টি (মডেলে)','কার্য: বাইরের সুরক্ষা ও পরিবহন'],
+'Outer Membrane System',
+'The outer mitochondrial membrane is a phospholipid bilayer containing porin proteins that allow small molecules and ions to pass.',
+['Structure: Phospholipid bilayer','Porins: 65 (in model)','Function: Protection and transport']);
+
+add('Outer_Membrane','outer',
+'বহিঃঝিল্লি (Outer Membrane)',
+'মাইটোকন্ড্রিয়নের সবচেয়ে বাইরের আবরণ। এটি সাইটোপ্লাজম থেকে অর্গানেলকে আলাদা করে এবং পোরিনের মাধ্যমে ব্যাপন নিয়ন্ত্রণ করে।',
+['অবস্থান: সবচেয়ে বাইরে','উপাদান: ফসফোলিপিড + প্রোটিন','বৈশিষ্ট্য: ছোট অণুর জন্য ভেদ্য'],
+'Outer Membrane',
+'The outermost covering of the mitochondrion, separating it from the cytoplasm and regulating diffusion through porins.',
+['Location: Outermost layer','Composition: Phospholipids + proteins','Property: Permeable to small molecules']);
+
+for(let i=1;i<=65;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Porin_${n}`,'outer',
+  `পোরিন ${n} (Porin ${n})`,
+  `বহিঃঝিল্লিতে অবস্থিত ${i}নং পোরিন প্রোটিন। এটি β-ব্যারেল আকারের ছিদ্র তৈরি করে ছোট অণু, আয়ন ও মেটাবোলাইট চলাচল নিয়ন্ত্রণ করে।`,
+  ['ধরন: β-ব্যারেল প্রোটিন','অবস্থান: বহিঃঝিল্লি','কার্য: নির্বাচিত পরিবহন'],
+  `Porin ${n}`,
+  `Porin protein number ${i} in the outer membrane. It forms a β-barrel pore that regulates the passage of small molecules and ions.`,
+  ['Type: β-barrel protein','Location: Outer membrane','Function: Selective transport']);
+}
+
+/* ----- Inner Membrane ----- */
+add('Inner_Membrane_System','inner',
+'অন্তঃঝিল্লি সিস্টেম (Inner Membrane System)',
+'মাইটোকন্ড্রিয়নের ভেতরের ঝিল্লি, যা ক্রিস্টি নামক ভাঁজ তৈরি করে এবং ইলেকট্রন ট্রান্সপোর্ট চেইন ও ATP সিনথেজ ধারণ করে।',
+['গঠন: ফসফোলিপিড দ্বিস্তর','ভাঁজ: ক্রিস্টি','কার্য: ATP উৎপাদন ও পরিবহন'],
+'Inner Membrane System',
+'The inner mitochondrial membrane folds into cristae and houses the electron transport chain and ATP synthase.',
+['Structure: Phospholipid bilayer','Folds: Cristae','Function: ATP production and transport']);
+
+add('Inner_Membrane','inner',
+'অন্তঃঝিল্লি (Inner Membrane)',
+'অন্তঃঝিল্লি অত্যন্ত নির্বাচনী ভেদ্যতা সম্পন্ন এবং প্রোটন গ্রেডিয়েন্ট বজায় রাখে, যা ATP সিনথেজের মাধ্যমে ATP উৎপাদনে সাহায্য করে।',
+['অবস্থান: বহিঃঝিল্লির ভেতরে','ভেদ্যতা: নির্বাচনী','কার্য: প্রোটন গ্রেডিয়েন্ট'],
+'Inner Membrane',
+'The inner membrane is highly selectively permeable and maintains the proton gradient used by ATP synthase.',
+['Location: Inside outer membrane','Permeability: Selective','Function: Proton gradient']);
+
+/* ----- Cristae ----- */
+add('Cristae_System','cristae',
+'ক্রিস্টি সিস্টেম (Cristae System)',
+'অন্তঃঝিল্লির ভাঁজগুলোকে ক্রিস্টি বলে। এগুলো পৃষ্ঠতল বাড়ায় এবং ETC ও ATP সিনথেজের জন্য স্থান তৈরি করে।',
+['সংখ্যা: ৯টি (মডেলে)','গঠন: অন্তঃঝিল্লির ভাঁজ','কার্য: পৃষ্ঠতল বৃদ্ধি'],
+'Cristae System',
+'Folds of the inner membrane called cristae increase surface area and host the ETC and ATP synthase.',
+['Count: 9 (in model)','Structure: Folds of inner membrane','Function: Increases surface area']);
+
+for(let i=1;i<=9;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Cristae_${n}`,'cristae',
+  `ক্রিস্টি ${n} (Cristae ${n})`,
+  `অন্তঃঝিল্লির ${i}নং ভাঁজ (ক্রিস্টি)। এটি ATP উৎপাদনকারী প্রোটিন কমপ্লেক্সগুলোর জন্য অতিরিক্ত পৃষ্ঠতল সরবরাহ করে।`,
+  ['অংশ: অন্তঃঝিল্লির ভাঁজ','কার্য: ETC ও ATP সিনথেজ ধারণ'],
+  `Cristae ${n}`,
+  `Crista fold number ${i} of the inner membrane. It provides extra surface area for ATP-producing protein complexes.`,
+  ['Part: Inner membrane fold','Function: Hosts ETC and ATP synthase']);
+}
+
+for(let i=1;i<=9;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Cristae_Junction_${n}`,'cristae',
+  `ক্রিস্টি জাংশন ${n} (Cristae Junction ${n})`,
+  `ক্রিস্টি ও অন্তঃঝিল্লির সংযোগস্থলের ${i}নং জাংশন। এটি ক্রিস্টির খোলা-বন্ধ ও প্রোটন পরিবহন নিয়ন্ত্রণে ভূমিকা রাখে।`,
+  ['অংশ: ক্রিস্টি-ঝিল্লি সংযোগ','কার্য: জাংশন নিয়ন্ত্রণ'],
+  `Cristae Junction ${n}`,
+  `Junction number ${i} connecting a crista to the inner membrane. It helps regulate crista opening and proton flow.`,
+  ['Part: Crista–membrane connection','Function: Junction regulation']);
+}
+
+/* ----- Intermembrane Space ----- */
+add('Intermembrane_Space','ims',
+'ইন্টারমেমব্রেন স্পেস (Intermembrane Space)',
+'বহিঃঝিল্লি ও অন্তঃঝিল্লির মধ্যবর্তী স্থান। ETC প্রোটন এখানে পাম্প করে প্রোটন গ্রেডিয়েন্ট তৈরি করে, যা ATP সিনথেজ চালায়।',
+['অবস্থান: দুই ঝিল্লির মাঝে','গুরুত্ব: প্রোটন গ্রেডিয়েন্ট','কার্য: ATP synthesis চালনা'],
+'Intermembrane Space',
+'The space between the outer and inner membranes. The ETC pumps protons here to build the gradient that drives ATP synthase.',
+['Location: Between the two membranes','Importance: Proton gradient','Function: Drives ATP synthesis']);
+
+/* ----- Matrix ----- */
+add('Mitochondrial_Matrix','matrix',
+'মাইটোকন্ড্রিয়াল ম্যাট্রিক্স (Mitochondrial Matrix)',
+'অন্তঃঝিল্লির ভেতরের তরল অংশ। এখানে Krebs cycle-এর এনজাইম, mtDNA, রাইবোসোম ও অন্যান্য উপাদান থাকে।',
+['অবস্থান: অন্তঃঝিল্লির ভেতরে','উপাদান: এনজাইম, mtDNA, রাইবোসোম','কার্য: Krebs cycle ও প্রোটিন সংশ্লেষণ'],
+'Mitochondrial Matrix',
+'The fluid inside the inner membrane containing Krebs cycle enzymes, mtDNA, ribosomes and other components.',
+['Location: Inside inner membrane','Contents: Enzymes, mtDNA, ribosomes','Function: Krebs cycle and protein synthesis']);
+
+/* ----- Enzyme Complexes ----- */
+add('Matrix_Components','enzymes',
+'ম্যাট্রিক্স এনজাইম কমপ্লেক্স (Matrix Enzyme Complexes)',
+'ম্যাট্রিক্সে অবস্থিত ৩০টি এনজাইম কমপ্লেক্স (মডেলে), যা Krebs cycle ও অন্যান্য মেটাবোলিক বিক্রিয়া সম্পন্ন করে।',
+['সংখ্যা: ৩০টি (মডেলে)','অবস্থান: ম্যাট্রিক্স','কার্য: মেটাবোলিক বিক্রিয়া'],
+'Matrix Enzyme Complexes',
+'Thirty enzyme complexes (in the model) located in the matrix that carry out Krebs cycle and other metabolic reactions.',
+['Count: 30 (in model)','Location: Matrix','Function: Metabolic reactions']);
+
+for(let i=1;i<=30;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Enzyme_Complex_${n}`,'enzymes',
+  `এনজাইম কমপ্লেক্স ${n} (Enzyme Complex ${n})`,
+  `ম্যাট্রিক্সের ${i}নং এনজাইম কমপ্লেক্স। এটি Krebs cycle-এর একটি ধাপ বা সম্পর্কিত মেটাবোলিক বিক্রিয়া সম্পন্ন করে।`,
+  ['অংশ: ম্যাট্রিক্স এনজাইম','কার্য: বিপাকীয় বিক্রিয়া'],
+  `Enzyme Complex ${n}`,
+  `Enzyme complex number ${i} in the matrix. It catalyses a step of the Krebs cycle or a related metabolic reaction.`,
+  ['Part: Matrix enzyme','Function: Metabolic reaction']);
+}
+
+/* ----- Matrix Granules ----- */
+add('Matrix_Granules','granules',
+'ম্যাট্রিক্স গ্র্যানিউল (Matrix Granules)',
+'ম্যাট্রিক্সে অবস্থিত ১৪টি গ্র্যানিউল (মডেলে), যা ক্যালসিয়াম ও অন্যান্য আয়ন সংরক্ষণ করে এবং আয়ন হোমিওস্টেজে সাহায্য করে।',
+['সংখ্যা: ১৪টি (মডেলে)','অবস্থান: ম্যাট্রিক্স','কার্য: আয়ন সংরক্ষণ'],
+'Matrix Granules',
+'Fourteen granules (in the model) in the matrix that store calcium and other ions and help ion homeostasis.',
+['Count: 14 (in model)','Location: Matrix','Function: Ion storage']);
+
+for(let i=1;i<=14;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Matrix_Granule_${n}`,'granules',
+  `ম্যাট্রিক্স গ্র্যানিউল ${n} (Matrix Granule ${n})`,
+  `ম্যাট্রিক্সের ${i}নং গ্র্যানিউল। এটি ক্যালসিয়াম আয়ন ও অন্যান্য খনিজ সংরক্ষণ করে।`,
+  ['অংশ: ম্যাট্রিক্স গ্র্যানিউল','কার্য: আয়ন সংরক্ষণ'],
+  `Matrix Granule ${n}`,
+  `Matrix granule number ${i}. It stores calcium ions and other minerals.`,
+  ['Part: Matrix granule','Function: Ion storage']);
+}
+
+/* ----- Mitochondrial DNA ----- */
+add('Mitochondrial_DNA','dna',
+'মাইটোকন্ড্রিয়াল DNA (Mitochondrial DNA)',
+'মাইটোকন্ড্রিয়নের নিজস্ব বৃত্তাকার DNA (mtDNA), যা মায়ের কাছ থেকে উত্তরাধিকারসূত্রে পাওয়া যায় এবং কিছু মাইটোকন্ড্রিয়াল প্রোটিনের জিন ধারণ করে।',
+['ধরন: বৃত্তাকার DNA','সংখ্যা: ৪টি (মডেলে)','উত্তরাধিকার: মায়ের দিক থেকে'],
+'Mitochondrial DNA',
+'Circular mitochondrial DNA (mtDNA) inherited maternally, encoding some mitochondrial proteins.',
+['Type: Circular DNA','Count: 4 (in model)','Inheritance: Maternal']);
+
+for(let i=1;i<=4;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Mitochondrial_DNA_${n}`,'dna',
+  `মাইটোকন্ড্রিয়াল DNA ${n} (mtDNA ${n})`,
+  `মাইটোকন্ড্রিয়াল DNA-এর ${i}নং বৃত্তাকার অণু। এটি মাইটোকন্ড্রিয়াল প্রোটিনের জিন ধারণ করে ও স্বাধীনভাবে প্রতিলিপি তৈরি করে।`,
+  ['অংশ: mtDNA অণু','আকৃতি: বৃত্তাকার'],
+  `Mitochondrial DNA ${n}`,
+  `Circular mtDNA molecule number ${i}. It encodes mitochondrial proteins and replicates independently.`,
+  ['Part: mtDNA molecule','Shape: Circular']);
+}
+
+/* ----- Ribosomes ----- */
+add('Ribosomes','ribosomes',
+'মাইটোকন্ড্রিয়াল রাইবোসোম (Mitochondrial Ribosomes)',
+'ম্যাট্রিক্সে অবস্থিত ৪৫টি রাইবোসোম (মডেলে), যা মাইটোকন্ড্রিয়াল mRNA থেকে প্রোটিন সংশ্লেষণ করে।',
+['সংখ্যা: ৪৫টি (মডেলে)','অবস্থান: ম্যাট্রিক্স','কার্য: প্রোটিন সংশ্লেষণ'],
+'Mitochondrial Ribosomes',
+'Forty-five ribosomes (in the model) in the matrix that synthesise mitochondrial proteins from mtDNA-encoded mRNA.',
+['Count: 45 (in model)','Location: Matrix','Function: Protein synthesis']);
+
+for(let i=1;i<=45;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Mitochondrial_Ribosome_${n}`,'ribosomes',
+  `মাইটোকন্ড্রিয়াল রাইবোসোম ${n} (Mitoribosome ${n})`,
+  `ম্যাট্রিক্সের ${i}নং মাইটোকন্ড্রিয়াল রাইবোসোম। এটি mtDNA-কোডেড mRNA অনুবাদ করে প্রোটিন তৈরি করে।`,
+  ['অংশ: মাইটোরাইবোসোম','কার্য: অনুবাদ'],
+  `Mitochondrial Ribosome ${n}`,
+  `Mitochondrial ribosome number ${i}. It translates mtDNA-encoded mRNA into proteins.`,
+  ['Part: Mitoribosome','Function: Translation']);
+}
+
+/* ----- ETC ----- */
+add('Electron_Transport_Chain','etc',
+'ইলেকট্রন ট্রান্সপোর্ট চেইন (Electron Transport Chain)',
+'অন্তঃঝিল্লিতে অবস্থিত Complex I–IV এবং Cytochrome C-এর সমন্বয়ে গঠিত শ্বসন শৃঙ্খল, যা ইলেকট্রন স্থানান্তর করে প্রোটন গ্রেডিয়েন্ট তৈরি করে।',
+['কমপ্লেক্স: I–IV + Cytochrome C','অবস্থান: অন্তঃঝিল্লি','কার্য: প্রোটন গ্রেডিয়েন্ট ও ATP'],
+'Electron Transport Chain',
+'The respiratory chain of Complex I–IV and Cytochrome C in the inner membrane that transfers electrons and builds a proton gradient.',
+['Complexes: I–IV + Cytochrome C','Location: Inner membrane','Function: Proton gradient and ATP']);
+
+[['Complex_I',12],['Complex_II',10],['Complex_III',12],['Complex_IV',12]].forEach(([pref,count])=>{
+  for(let i=1;i<=count;i++){
+    const n=String(i).padStart(2,'0');
+    add(`${pref}_${n}`,'etc',
+    `${pref.replace('_',' ')} ${n} (ETC Complex)`,
+    `ইলেকট্রন ট্রান্সপোর্ট চেইনের ${pref.replace('_',' ')}-এর ${i}নং ইউনিট। `+(pref==='Complex_II'?'এটি ইলেকট্রন স্থানান্তর করে, কিন্তু প্রোটন পাম্প করে না।':'এটি ইলেকট্রন স্থানান্তর ও প্রোটন পাম্পিংয়ে অংশ নেয়।'),
+    ['অংশ: ETC কমপ্লেক্স','কার্য: ইলেকট্রন স্থানান্তর'],
+    `${pref.replace('_',' ')} ${n}`,
+    `Unit ${i} of ${pref.replace('_',' ')} in the electron transport chain. `+(pref==='Complex_II'?'It transfers electrons but does not pump protons.':'It participates in electron transfer and proton pumping.'),
+    ['Part: ETC complex','Function: Electron transfer']);
+  }
+});
+for(let i=1;i<=18;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Cytochrome_C_${n}`,'etc',
+  `সাইটোক্রোম C ${n} (Cytochrome C ${n})`,
+  `সাইটোক্রোম C-এর ${i}নং অণু, যা Complex III ও IV-এর মধ্যে ইলেকট্রন বহন করে।`,
+  ['অংশ: Cytochrome C','কার্য: ইলেকট্রন পরিবহন'],
+  `Cytochrome C ${n}`,
+  `Cytochrome C molecule number ${i}, which carries electrons between Complex III and IV.`,
+  ['Part: Cytochrome C','Function: Electron carrier']);
+}
+
+/* ----- ATP Synthase ----- */
+add('ATP_Synthase_Complexes','atp',
+'ATP সিনথেজ কমপ্লেক্স (ATP Synthase Complexes)',
+'অন্তঃঝিল্লিতে অবস্থিত ৬০টি ATP সিনথেজ (মডেলে), যা প্রোটন গ্রেডিয়েন্ট ব্যবহার করে ADP ও Pi থেকে ATP উৎপাদন করে।',
+['সংখ্যা: ৬০টি (মডেলে)','অবস্থান: অন্তঃঝিল্লি','কার্য: ATP সংশ্লেষণ'],
+'ATP Synthase Complexes',
+'Sixty ATP synthase complexes (in the model) in the inner membrane that use the proton gradient to make ATP from ADP and Pi.',
+['Count: 60 (in model)','Location: Inner membrane','Function: ATP synthesis']);
+
+for(let i=1;i<=60;i++){
+  const n=String(i).padStart(2,'0');
+  add(`ATP_Synthase_${n}`,'atp',
+  `ATP সিনথেজ ${n} (ATP Synthase ${n})`,
+  `অন্তঃঝিল্লির ${i}নং ATP সিনথেজ কমপ্লেক্স। প্রোটন প্রবাহের শক্তিতে ADP ও Pi থেকে ATP তৈরি করে।`,
+  ['অংশ: ATP সিনথেজ','কার্য: ATP সংশ্লেষণ'],
+  `ATP Synthase ${n}`,
+  `ATP synthase complex number ${i} in the inner membrane. It synthesises ATP from ADP and Pi using proton flow.`,
+  ['Part: ATP synthase','Function: ATP synthesis']);
+}
+
+/* ===== 3. GROUP FALLBACK ===== */
+const GROUP={
+  outer:{bn:{name:'বহিঃঝিল্লি সিস্টেম',desc:'মাইটোকন্ড্রিয়নের বাইরের ঝিল্লি ও পোরিন প্রোটিনের সমষ্টি।',facts:['বহিঃঝিল্লি + ৬৫টি পোরিন','ছোট অণুর পরিবহন নিয়ন্ত্রণ']},en:{name:'Outer Membrane System',desc:'The outer membrane and porin proteins of the mitochondrion.',facts:['Outer membrane + 65 porins','Regulates small-molecule transport']}},
+  inner:{bn:{name:'অন্তঃঝিল্লি সিস্টেম',desc:'অন্তঃঝিল্লি ও তার ভাঁজ, যা ATP উৎপাদনকারী কমপ্লেক্স ধারণ করে।',facts:['নির্বাচনী ভেদ্যতা','প্রোটন গ্রেডিয়েন্ট বজায় রাখে']},en:{name:'Inner Membrane System',desc:'The inner membrane and its folds that host ATP-producing complexes.',facts:['Selectively permeable','Maintains proton gradient']}},
+  cristae:{bn:{name:'ক্রিস্টি সিস্টেম',desc:'অন্তঃঝিল্লির ভাঁজ ও জাংশনের সমষ্টি।',facts:['৯টি ক্রিস্টি + ৯টি জাংশন','পৃষ্ঠতল বৃদ্ধি করে']},en:{name:'Cristae System',desc:'Folds of the inner membrane and their junctions.',facts:['9 cristae + 9 junctions','Increases surface area']}},
+  ims:{bn:{name:'ইন্টারমেমব্রেন স্পেস',desc:'দুই ঝিল্লির মধ্যবর্তী স্থান, যেখানে প্রোটন জমা হয়ে গ্রেডিয়েন্ট তৈরি করে।',facts:['প্রোটন গ্রেডিয়েন্ট','ATP সিনথেজ চালায়']},en:{name:'Intermembrane Space',desc:'The space between the two membranes where protons accumulate to form a gradient.',facts:['Proton gradient','Drives ATP synthase']}},
+  matrix:{bn:{name:'মাইটোকন্ড্রিয়াল ম্যাট্রিক্স',desc:'অন্তঃঝিল্লির ভেতরের তরল অংশ, যা এনজাইম, mtDNA ও রাইবোসোম ধারণ করে।',facts:['Krebs cycle এনজাইম','mtDNA ও রাইবোসোম']},en:{name:'Mitochondrial Matrix',desc:'The fluid inside the inner membrane containing enzymes, mtDNA and ribosomes.',facts:['Krebs cycle enzymes','mtDNA and ribosomes']}},
+  enzymes:{bn:{name:'ম্যাট্রিক্স এনজাইম কমপ্লেক্স',desc:'ম্যাট্রিক্সের ৩০টি এনজাইম কমপ্লেক্স।',facts:['৩০টি কমপ্লেক্স','বিপাকীয় বিক্রিয়া']},en:{name:'Matrix Enzyme Complexes',desc:'Thirty enzyme complexes in the matrix.',facts:['30 complexes','Metabolic reactions']}},
+  granules:{bn:{name:'ম্যাট্রিক্স গ্র্যানিউল',desc:'ম্যাট্রিক্সের ১৪টি গ্র্যানিউল, যা আয়ন সংরক্ষণ করে।',facts:['১৪টি গ্র্যানিউল','ক্যালসিয়াম সংরক্ষণ']},en:{name:'Matrix Granules',desc:'Fourteen granules in the matrix that store ions.',facts:['14 granules','Calcium storage']}},
+  dna:{bn:{name:'মাইটোকন্ড্রিয়াল DNA',desc:'মাইটোকন্ড্রিয়নের বৃত্তাকার DNA।',facts:['৪টি mtDNA অণু','মাতৃসূত্রে উত্তরাধিকার']},en:{name:'Mitochondrial DNA',desc:'Circular DNA of the mitochondrion.',facts:['4 mtDNA molecules','Maternal inheritance']}},
+  ribosomes:{bn:{name:'মাইটোকন্ড্রিয়াল রাইবোসোম',desc:'ম্যাট্রিক্সের ৪৫টি রাইবোসোম।',facts:['৪৫টি রাইবোসোম','প্রোটিন সংশ্লেষণ']},en:{name:'Mitochondrial Ribosomes',desc:'Forty-five ribosomes in the matrix.',facts:['45 ribosomes','Protein synthesis']}},
+  etc:{bn:{name:'ইলেকট্রন ট্রান্সপোর্ট চেইন',desc:'Complex I–IV ও Cytochrome C-এর শ্বসন শৃঙ্খল।',facts:['Complex I–IV + Cytochrome C','প্রোটন গ্রেডিয়েন্ট']},en:{name:'Electron Transport Chain',desc:'The respiratory chain of Complex I–IV and Cytochrome C.',facts:['Complex I–IV + Cytochrome C','Proton gradient']}},
+  atp:{bn:{name:'ATP সিনথেজ কমপ্লেক্স',desc:'অন্তঃঝিল্লির ৬০টি ATP সিনথেজ।',facts:['৬০টি কমপ্লেক্স','ATP সংশ্লেষণ']},en:{name:'ATP Synthase Complexes',desc:'Sixty ATP synthase complexes in the inner membrane.',facts:['60 complexes','ATP synthesis']}}
+};
+
+/* ===== 4. EXTRA DETAIL ===== */
+const X=[
+[/Outer_Membrane|Porin/,'বহিঃঝিল্লি ও পোরিন ছোট অণু চলাচলের জন্য নির্বাচিত পথ তৈরি করে।','পোরিনের ব্যাঘাত কোষীয় বিপাক ও আয়ন ভারসাম্য নষ্ট করতে পারে।','The outer membrane and porins create selective pathways for small molecules.','Disruption of porins can disturb cellular metabolism and ion balance.'],
+[/Inner_Membrane|Cristae/,'অন্তঃঝিল্লি ও ক্রিস্টি প্রোটন গ্রেডিয়েন্ট ধরে রেখে ATP উৎপাদন নিয়ন্ত্রণ করে।','ক্রিস্টির ক্ষতি ATP উৎপাদন কমিয়ে দিতে পারে।','The inner membrane and cristae maintain the proton gradient and regulate ATP production.','Damage to cristae can reduce ATP production.'],
+[/Intermembrane|Space/,'প্রোটন ইন্টারমেমব্রেন স্পেসে জমা হয়ে ইলেক্ট্রোকেমিক্যাল গ্রেডিয়েন্ট তৈরি করে।','এই গ্রেডিয়েন্ট ATP সিনথেজ চালানোর মূল শক্তি।','Protons accumulate in the intermembrane space to form an electrochemical gradient.','This gradient is the main energy source driving ATP synthase.'],
+[/Matrix/,'ম্যাট্রিক্স Krebs cycle, mtDNA প্রতিলিপি ও প্রোটিন সংশ্লেষণের স্থান।','ম্যাট্রিক্সের pH ও আয়ন অবস্থা এনজাইম কার্যক্রম নিয়ন্ত্রণ করে।','The matrix is the site of the Krebs cycle, mtDNA replication and protein synthesis.','Matrix pH and ion status regulate enzyme activity.'],
+[/DNA/,'mtDNA বৃত্তাকার ও মায়ের কাছ থেকে উত্তরাধিকারসূত্রে পাওয়া যায়।','mtDNA মিউটেশন মাইটোকন্ড্রিয়াল রোগের কারণ হতে পারে।','mtDNA is circular and maternally inherited.','mtDNA mutations can cause mitochondrial diseases.'],
+[/Ribosome/,'মাইটোরাইবোসোম mtDNA-কোডেড mRNA অনুবাদ করে।','এগুলো ব্যাকটেরিয়াল রাইবোসোমের মতো কিছু অ্যান্টিবায়োটিকের লক্ষ্য হতে পারে।','Mitoribosomes translate mtDNA-encoded mRNA.','They can be targets of some antibiotics similar to bacterial ribosomes.'],
+[/Complex|Cytochrome/,'ETC ইলেকট্রন স্থানান্তর করে; Complex I, III ও IV প্রোটন পাম্প করে।','ETC ত্রুটি অক্সিডেটিভ ফসফোরাইলেশনে ব্যাঘাত ঘটায়।','The ETC transfers electrons; Complex I, III and IV pump protons.','ETC defects impair oxidative phosphorylation.'],
+[/ATP_Synthase/,'ATP সিনথেজ প্রোটন প্রবাহকে ATP সংশ্লেষণে রূপান্তর করে।','এটি কোষের প্রধান ATP উৎসগুলোর একটি।','ATP synthase converts proton flow into ATP synthesis.','It is one of the cell’s main sources of ATP.']
+];
+const XG={outer:0,inner:1,cristae:1,ims:2,matrix:3,dna:4,ribosomes:5,etc:6,atp:7};
+function moreHTML(g){
+  const x=X[XG[g]];if(!x)return'';
+  const bn=LANG==='bn',i=bn?1:3;
+  return `<div class="more detail"><h4>${bn?'গঠন ও বৈশিষ্ট্য':'Structure'}</h4><p>${x[i]}</p><h4>${bn?'জৈবিক ও ব্যবহারিক গুরুত্ব':'Biological & Applied Relevance'}</h4><p>${x[i+1]}</p></div>`;
+}
+
+/* ===== 5. STATE & HELPERS ===== */
+const MODEL_URL='Mitochondrion_Complete_Model.glb';
+let selectedKey=null, selectedGroup=null;
+const $=id=>document.getElementById(id);
+const T=k=>UI[LANG][k]||k;
+function grpName(g){return (UI[LANG].groups||{})[g]||g}
+
+/* ===== 6. RENDER CHIPS ===== */
+const GROUPS=['outer','inner','cristae','ims','matrix','enzymes','granules','dna','ribosomes','etc','atp'];
+const GROUP_ICONS={
+  outer:'fa-circle',inner:'fa-circle-dot',cristae:'fa-wave-square',ims:'fa-water',
+  matrix:'fa-cubes',enzymes:'fa-flask',granules:'fa-braille',dna:'fa-dna',
+  ribosomes:'fa-atom',etc:'fa-bolt',atp:'fa-battery-full'
+};
+function renderChips(){
+  const c=$('chips');c.innerHTML='';
+  GROUPS.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='chip'+(selectedGroup===g?' active':'');
+    b.innerHTML=`<div class="ico"><i class="fas ${GROUP_ICONS[g]||'fa-leaf'}"></i></div><b>${grpName(g)}</b>`;
+    b.onclick=()=>{selectGroup(g);};
+    c.appendChild(b);
+  });
+}
+
+/* ===== 7. DETAIL PANEL ===== */
+function showOverview(){
+  selectedKey=null;selectedGroup=null;
+  $('panelTitle').textContent=T('defaultTitle');
+  $('panelEn').textContent='';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas fa-bolt"></i>${T('defaultTitle')}</div>
+    <div class="detail"><p>${T('defaultDesc')}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${T('defaultFacts').map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>`;
+  renderChips();clearHighlight();
+}
+function selectGroup(g){
+  selectedGroup=g;selectedKey=null;
+  const G=GROUP[g];const data=G?G[LANG]:null;
+  if(!data){showOverview();return;}
+  $('panelTitle').textContent=data.name;
+  $('panelEn').textContent=LANG==='bn'?GROUP[g].en.name:'';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas ${GROUP_ICONS[g]||'fa-leaf'}"></i>${data.name}<span class="badge">${T('selectedGroup')}</span></div>
+    <div class="detail"><p>${data.desc}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${(data.facts||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    ${moreHTML(g)}`;
+  renderChips();highlightGroup(g);
+}
+function selectKey(k){
+  if(!DB[k]){showOverview();return;}
+  selectedKey=k;selectedGroup=DB[k].grp;
+  const e=DB[k][LANG];
+  $('panelTitle').textContent=e.name;
+  $('panelEn').textContent=LANG==='bn'?DB[k].en.name:'';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas ${GROUP_ICONS[DB[k].grp]||'fa-leaf'}"></i>${e.name}<span class="badge">${T('selected')}</span></div>
+    <div class="detail"><p>${e.desc}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${(e.facts||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    ${moreHTML(DB[k].grp)}`;
+  renderChips();
+  highlightKey(k);
+  $('selIndicatorText').textContent=grpName(DB[k].grp)+' • '+e.name;
+  $('selIndicator').classList.add('show');
+}
+
+/* ===== 8. THREE.JS SCENE ===== */
+const canvas=$('canvas'),viewer=$('viewer');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,canvas.clientWidth/canvas.clientHeight,0.01,100);
+camera.position.set(0,0.3,3.2);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.target.set(0,0,0);
+controls.minDistance=.05;controls.maxDistance=100;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,.65));
+const key=new THREE.DirectionalLight(0xffffff,.55);key.position.set(3,5,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,.2);rim.position.set(-4,2,-3);scene.add(rim);
+const fill=new THREE.DirectionalLight(0xffffff,.15);fill.position.set(0,-3,2);scene.add(fill);
+
+const root=new THREE.Group();scene.add(root);
+let modelRoot=null;
+const pickables=[];
+
+function normName(n){return String(n||'').replace(/\s+/g,'_').replace(/\.\d+$/,'')}
+function matchName(name){
+  const l=name.toLowerCase();
+  // exact
+  const exact=Object.keys(DB).find(k=>k.toLowerCase()===l);
+  if(exact)return exact;
+
+  // numbered patterns
+  let m;
+  if((m=l.match(/porin[^0-9]*0*([1-9][0-9]?)/))) return `Porin_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/cristae[_\s]*junction[^0-9]*0*([1-9])/))) return `Cristae_Junction_0${m[1]}`;
+  if((m=l.match(/cristae[^0-9]*0*([1-9])/))) return `Cristae_0${m[1]}`;
+  if((m=l.match(/enzyme[_\s]*complex[^0-9]*0*([1-9][0-9]?)/))) return `Enzyme_Complex_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/matrix[_\s]*granule[^0-9]*0*([1-9][0-9]?)/))) return `Matrix_Granule_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/dna[^0-9]*0*([1-9])/))) return `Mitochondrial_DNA_0${m[1]}`;
+  if((m=l.match(/ribosom[^0-9]*0*([1-9][0-9]?)/))) return `Mitochondrial_Ribosome_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/complex[_\s]*i(?![iv])[^0-9]*0*([0-9]{1,2})/))) return `Complex_I_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/complex[_\s]*ii(?![i])[^0-9]*0*([0-9]{1,2})/))) return `Complex_II_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/complex[_\s]*iii[^0-9]*0*([0-9]{1,2})/))) return `Complex_III_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/complex[_\s]*iv[^0-9]*0*([0-9]{1,2})/))) return `Complex_IV_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/cytochrome[_\s]*c[^0-9]*0*([0-9]{1,2})/))) return `Cytochrome_C_${String(m[1]).padStart(2,'0')}`;
+  if((m=l.match(/atp[_\s]*synthase[^0-9]*0*([0-9]{1,2})/))) return `ATP_Synthase_${String(m[1]).padStart(2,'0')}`;
+
+  // group fallbacks
+  if(/outer[_\s]*membrane/.test(l))return 'Outer_Membrane';
+  if(/inner[_\s]*membrane/.test(l))return 'Inner_Membrane';
+  if(/intermembrane[_\s]*space/.test(l))return 'Intermembrane_Space';
+  if(/mitochondrial[_\s]*matrix|matrix$/.test(l))return 'Mitochondrial_Matrix';
+  if(/porin/.test(l))return 'Outer_Membrane_System';
+  if(/cristae/.test(l))return 'Cristae_System';
+  if(/enzyme/.test(l))return 'Matrix_Components';
+  if(/granule/.test(l))return 'Matrix_Granules';
+  if(/dna/.test(l))return 'Mitochondrial_DNA';
+  if(/ribosom/.test(l))return 'Ribosomes';
+  if(/complex|cytochrome|electron/.test(l))return 'Electron_Transport_Chain';
+  if(/atp[_\s]*synthase/.test(l))return 'ATP_Synthase_Complexes';
+  return null;
+}
+function resolveKey(obj){
+  for(let o=obj;o&&o!==root;o=o.parent){
+    const k=matchName(normName(o.name));
+    if(k)return k;
+  }
+  return null;
+}
+
+const SHELLS=['Outer_Membrane','Inner_Membrane','Intermembrane_Space','Mitochondrial_Matrix'];
+let xray=false,dirty=true,mainBox=new THREE.Box3();
+function invalidate(){dirty=true}
+function registerMeshes(obj){
+  obj.updateMatrixWorld(true);
+  mainBox=new THREE.Box3().setFromObject(obj);
+  const center=mainBox.getCenter(new THREE.Vector3());
+  const size=mainBox.getSize(new THREE.Vector3());
+  const dist=(Math.max(size.x,size.y,size.z)||1)*.25;
+  obj.traverse(o=>{
+    if(!o.isMesh)return;
+    o.userData.dbKey=resolveKey(o);
+    if(SHELLS.includes(o.userData.dbKey))o.material=o.material.clone();
+    [].concat(o.material).forEach(m=>{m.side=THREE.DoubleSide;m.needsUpdate=true;});
+    o.userData.ownMat=o.material;
+    o.userData.basePos=o.position.clone();
+    const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    const dir=c.clone().sub(center);
+    if(dir.length()<dist*.01)dir.set(0,1,0);
+    const end=c.clone().addScaledVector(dir.normalize(),dist);
+    o.userData.offset=o.parent.worldToLocal(end).sub(o.parent.worldToLocal(c.clone()));
+    pickables.push(o);
+  });
+}
+function applyGhost(){
+  const auto=selectedGroup&&selectedGroup!=='outer';
+  pickables.forEach(o=>{
+    if(!SHELLS.includes(o.userData.dbKey))return;
+    const g=(xray||auto)&&!highlighted.includes(o);
+    o.userData.ghost=g;
+    const m=o.userData.ownMat;
+    m.transparent=g;m.opacity=g?.1:1;m.depthWrite=!g;m.needsUpdate=true;
+  });
+  invalidate();
+}
+
+/* ===== 9. LOAD MODEL ===== */
+const loadingEl=$('loading'),loadingCard=$('loadingCard'),errorBox=$('errorBox'),errorMsg=$('errorMsg');
+const loadBar=$('loadBar'),loadText=$('loadText'),statusPill=$('statusPill');
+function setProgress(p,txt){loadBar.style.width=Math.round(p*100)+'%';if(txt)loadText.textContent=txt}
+function finishLoading(){loadingEl.style.display='none';setStatus('ok');}
+let status='load';
+function fitCamera(box=mainBox){
+  if(box.isEmpty())return;
+  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z)||1;
+  const dist=maxDim*1.7/Math.min(1,camera.aspect);
+  controls.target.copy(c);
+  camera.position.set(c.x+dist*.15,c.y+dist*.55,c.z+dist*.8);
+  camera.near=maxDim/1000;camera.far=maxDim*100;camera.updateProjectionMatrix();
+  controls.minDistance=maxDim*.15;controls.maxDistance=maxDim*12;
+  controls.update();invalidate();
+}
+function setStatus(st){
+  status=st;
+  const icon={load:'fa-spinner fa-spin',ok:'fa-check-circle',error:'fa-triangle-exclamation'}[st];
+  const key={load:'loading',ok:'loaded',error:'errorTitle'}[st];
+  statusPill.className='pill '+(st==='error'?'load':st);
+  statusPill.innerHTML=`<i class="fas ${icon}"></i><span>${T(key)}</span>`;
+}
+const loader=new THREE.GLTFLoader();
+function loadModel(){
+  errorBox.style.display='none';
+  loadingCard.style.display='block';
+  loadingEl.style.display='grid';
+  loadBar.style.width='0%';
+  loadText.textContent=T('loadingSub');
+  setStatus('load');
+
+  if(modelRoot){
+    root.remove(modelRoot);
+    modelRoot.traverse(o=>{if(o.isMesh){const i=pickables.indexOf(o);if(i>=0)pickables.splice(i,1);}});
+    modelRoot=null;
+  }
+
+  loader.load(MODEL_URL,
+    gltf=>{
+      modelRoot=gltf.scene;
+      root.add(modelRoot);
+      registerMeshes(modelRoot);
+      resize();fitCamera();
+      setProgress(1);
+      finishLoading();
+      exploded=false;btnExplode.classList.remove('active');
+      if(selectedKey)selectKey(selectedKey);
+      else if(selectedGroup)selectGroup(selectedGroup);
+      applyGhost();
+    },
+    xhr=>{ if(xhr.total)setProgress(xhr.loaded/xhr.total); },
+    err=>{
+      console.error('GLB load failed:',err);
+      loadingCard.style.display='none';
+      errorBox.style.display='block';
+      errorMsg.textContent=T('errorSub');
+      setStatus('error');
+    }
+  );
+}
+$('btnRetry').onclick=loadModel;
+
+/* ===== 10. HIGHLIGHT / PICKING ===== */
+let highlighted=[];
+function clearHighlight(){
+  highlighted.forEach(o=>{
+    if(o.userData.__hlMat){[].concat(o.userData.__hlMat).forEach(m=>m.dispose());o.material=o.userData.__origMat;delete o.userData.__hlMat}
+  });
+  highlighted=[];
+  $('selIndicator').classList.remove('show');
+  applyGhost();
+}
+function highlightList(objs){
+  clearHighlight();
+  objs.forEach(o=>{
+    o.userData.__origMat=o.material;
+    const list=[].concat(o.material).map(src=>{
+      const m=src.clone();
+      m.transparent=false;m.opacity=1;m.depthWrite=true;
+      if(m.emissive){m.emissive.setHex(0x0A84FF);m.emissiveIntensity=.35;}
+      return m;
+    });
+    const m=Array.isArray(o.material)?list:list[0];
+    o.material=m;o.userData.__hlMat=m;
+    highlighted.push(o);
+  });
+  applyGhost();
+}
+function highlightKey(k){
+  highlightList(pickables.filter(o=>o.userData.dbKey===k));
+}
+function highlightGroup(g){
+  const keys=new Set(Object.keys(DB).filter(k=>DB[k].grp===g));
+  highlightList(pickables.filter(o=>o.userData.dbKey&&keys.has(o.userData.dbKey)));
+}
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const tooltip=$('tooltip');
+let pointerDown=false,downX=0,downY=0,moved=false;
+
+function setPointer(e){
+  const r=canvas.getBoundingClientRect();
+  pointer.x=((e.clientX-r.left)/r.width)*2-1;
+  pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+}
+function pickAt(e){
+  setPointer(e);
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(pickables.filter(o=>!o.userData.ghost),false);
+  if(!hits.length)return null;
+  return hits[0].object;
+}
+const touches=new Set();
+canvas.addEventListener('pointerdown',e=>{
+  touches.add(e.pointerId);
+  if(touches.size>1||e.button!==0){moved=true;pointerDown=true;return}
+  pointerDown=true;moved=false;downX=e.clientX;downY=e.clientY;
+});
+const release=e=>{touches.delete(e.pointerId);if(!touches.size)pointerDown=false};
+window.addEventListener('pointercancel',release);
+canvas.addEventListener('pointermove',e=>{
+  if(pointerDown&&(Math.abs(e.clientX-downX)>8||Math.abs(e.clientY-downY)>8))moved=true;
+  if(pointerDown)return;
+  const o=pickAt(e);
+  if(o&&o.userData.dbKey){
+    const nm=DB[o.userData.dbKey][LANG].name;
+    tooltip.textContent=nm;
+    tooltip.classList.add('show');
+    const r=viewer.getBoundingClientRect();
+    tooltip.style.left=Math.min(e.clientX-r.left+12,r.width-230)+'px';
+    tooltip.style.top=Math.max(e.clientY-r.top-38,8)+'px';
+    canvas.style.cursor='pointer';
+  }else{
+    tooltip.classList.remove('show');
+    canvas.style.cursor='grab';
+  }
+});
+canvas.addEventListener('pointerleave',()=>{tooltip.classList.remove('show')});
+canvas.addEventListener('pointerup',e=>{
+  if(moved||e.button!==0)return;
+  const o=pickAt(e);
+  if(o&&o.userData.dbKey){selectKey(o.userData.dbKey);}
+});
+window.addEventListener('pointerup',release);
+
+/* ===== 11. CONTROLS ===== */
+let autoRotate=false,exploded=false;
+const btnRotate=$('btnRotate'),btnReset=$('btnReset'),btnZoomIn=$('btnZoomIn'),btnZoomOut=$('btnZoomOut'),btnExplode=$('btnExplode'),btnFullscreen=$('btnFullscreen'),btnFsClose=$('fsClose');
+
+btnRotate.onclick=()=>{
+  autoRotate=!autoRotate;
+  controls.autoRotate=autoRotate;
+  controls.autoRotateSpeed=1.6;
+  btnRotate.classList.toggle('active',autoRotate);
+};
+btnReset.onclick=()=>{
+  autoRotate=false;controls.autoRotate=false;btnRotate.classList.remove('active');
+  exploded=false;btnExplode.classList.remove('active');
+  pickables.forEach(o=>o.position.copy(o.userData.basePos));
+  xray=false;$('btnXray').classList.remove('active');
+  showOverview();fitCamera();
+};
+function zoom(f){
+  const dir=camera.position.clone().sub(controls.target);
+  const len=dir.length();
+  const nl=THREE.MathUtils.clamp(len*f,controls.minDistance,controls.maxDistance);
+  camera.position.copy(controls.target).add(dir.setLength(nl));
+}
+btnZoomIn.onclick=()=>zoom(.82);
+btnZoomOut.onclick=()=>zoom(1.22);
+btnExplode.onclick=()=>{
+  exploded=!exploded;
+  btnExplode.classList.toggle('active',exploded);
+  if(!modelRoot)return;
+  pickables.forEach(o=>{
+    o.position.copy(o.userData.basePos);
+    if(exploded)o.position.add(o.userData.offset);
+  });
+  modelRoot.updateMatrixWorld(true);
+  fitCamera(new THREE.Box3().setFromObject(modelRoot));
+};
+$('btnXray').onclick=()=>{xray=!xray;$('btnXray').classList.toggle('active',xray);applyGhost()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('fs-fallback'))exitFs()});
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||viewer.classList.contains('fs-fallback'))}
+function enterFs(){
+  if(viewer.requestFullscreen){viewer.requestFullscreen().catch(()=>fallbackFs())}
+  else if(viewer.webkitRequestFullscreen){viewer.webkitRequestFullscreen()}
+  else fallbackFs();
+}
+function fallbackFs(){viewer.classList.add('fs-fallback');viewer.classList.add('is-fs');resize()}
+function exitFs(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
+  viewer.classList.remove('fs-fallback');viewer.classList.remove('is-fs');
+  resize();
+}
+btnFullscreen.onclick=()=>{isFs()?exitFs():enterFs()};
+btnFsClose.onclick=exitFs;
+document.addEventListener('fullscreenchange',()=>{viewer.classList.toggle('is-fs',!!document.fullscreenElement);resize();});
+document.addEventListener('webkitfullscreenchange',()=>{viewer.classList.toggle('is-fs',!!document.webkitFullscreenElement);resize();});
+
+/* ===== 12. RESIZE & LOOP ===== */
+function resize(){
+  const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();
+}
+if(window.ResizeObserver){new ResizeObserver(resize).observe(viewer);}
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,200));
+
+controls.addEventListener('change',invalidate);
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  if(dirty){dirty=false;renderer.render(scene,camera);}
+}
+requestAnimationFrame(animate);
+
+/* ===== 13. LANGUAGE SWITCH ===== */
+document.querySelectorAll('.lang-btn').forEach(b=>{
+  b.onclick=()=>{
+    LANG=b.dataset.lang;
+    try{localStorage.setItem('mito_lang',LANG)}catch(e){}
+    document.body.classList.toggle('lang-bn',LANG==='bn');
+    document.documentElement.lang=LANG;
+    document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const k=el.dataset.i18n;
+      if(UI[LANG][k])el.textContent=UI[LANG][k];
+    });
+    if(selectedKey)selectKey(selectedKey);
+    else if(selectedGroup)selectGroup(selectedGroup);
+    else showOverview();
+    setStatus(status);
+    if(status==='error')errorMsg.textContent=T('errorSub');
+  };
+});
+
+const TIPS={btnRotate:['Rotate','ঘোরান'],btnReset:['Reset','রিসেট'],btnZoomIn:['Zoom in','বড় করুন'],btnZoomOut:['Zoom out','ছোট করুন'],btnExplode:['Explode','অংশ আলাদা করুন'],btnXray:['See inside','ভেতর দেখুন'],btnFullscreen:['Fullscreen','পূর্ণ পর্দা'],fsClose:['Exit fullscreen','পূর্ণ পর্দা বন্ধ']};
+function setTips(){for(const id in TIPS){const t=TIPS[id][LANG==='bn'?1:0];$(id).title=t;$(id).setAttribute('aria-label',t)}}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',setTips));
+
+/* ===== 14. BOOT ===== */
+setTips();
+document.body.classList.toggle('lang-bn',LANG==='bn');
+document.documentElement.lang=LANG;
+document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x.dataset.lang===LANG));
+document.querySelectorAll('[data-i18n]').forEach(el=>{
+  const k=el.dataset.i18n;
+  if(UI[LANG][k])el.textContent=UI[LANG][k];
+});
+renderChips();
+showOverview();
+setTimeout(resize,50);
+loadModel();
+</script>
+</body>
+</html>
